@@ -1,0 +1,249 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://skills.devops/cicd-optimizer/schemas/v1/bottleneck-analysis.json",
+  "title": "Bottleneck Analysis Schema",
+  "description": "Standardized schema for bottleneck and critical path analysis",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "analysis_id",
+    "timestamp",
+    "pipeline_context",
+    "bottlenecks",
+    "critical_path"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "analysis_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "pipeline_context": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "total_stages": {
+          "type": "integer"
+        },
+        "total_duration_average": {
+          "type": "string"
+        },
+        "total_duration_p95": {
+          "type": "string"
+        },
+        "analysis_period": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "description": "All pipeline stages with metrics",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "duration_average": {
+            "type": "string"
+          },
+          "duration_p95": {
+            "type": "string"
+          },
+          "failure_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "flakiness_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "0 = consistent, 1 = highly flaky"
+          },
+          "parallel_capacity": {
+            "type": "integer"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "bottlenecks": {
+      "type": "array",
+      "description": "Ranked bottlenecks with impact analysis",
+      "items": {
+        "type": "object",
+        "required": ["rank", "stage", "impact_type", "impact_value"],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1 = primary bottleneck"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "impact_type": {
+            "type": "string",
+            "enum": ["time", "stability", "both"]
+          },
+          "impact_value": {
+            "type": "string",
+            "description": "Quantified impact"
+          },
+          "time_saving_potential": {
+            "type": "string",
+            "description": "Potential time savings if addressed"
+          },
+          "stability_improvement_potential": {
+            "type": "string"
+          },
+          "root_cause": {
+            "type": "string"
+          },
+          "contributing_factors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "percentage_of_total": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "What percentage of total time/failure this represents"
+          }
+        }
+      }
+    },
+    "critical_path": {
+      "type": "array",
+      "description": "Stages that form the critical path",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "duration": {
+            "type": "string"
+          },
+          "is_parallelizable": {
+            "type": "boolean"
+          },
+          "slack": {
+            "type": "string",
+            "description": "Available slack time"
+          }
+        }
+      }
+    },
+    "optimization_opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "opportunity": {
+            "type": "string"
+          },
+          "affected_stage": {
+            "type": "string"
+          },
+          "estimated_time_saving": {
+            "type": "string"
+          },
+          "estimated_improvement_percentage": {
+            "type": "number"
+          },
+          "implementation_complexity": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dominant_bottleneck": {
+      "type": "object",
+      "description": "The single largest bottleneck",
+      "properties": {
+        "stage": {
+          "type": "string"
+        },
+        "impact_type": {
+          "type": "string"
+        },
+        "impact_value": {
+          "type": "string"
+        },
+        "supports": {
+          "type": "string",
+          "description": "Supporting numbers/evidence"
+        },
+        "total_pipeline_impact": {
+          "type": "string",
+          "description": "How much this affects total pipeline time"
+        }
+      },
+      "required": ["stage", "impact_type", "impact_value", "supports"]
+    },
+    "analysis_metadata": {
+      "type": "object",
+      "properties": {
+        "methodology": {
+          "type": "string"
+        },
+        "data_points_analyzed": {
+          "type": "integer"
+        },
+        "confidence_level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "framework_references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

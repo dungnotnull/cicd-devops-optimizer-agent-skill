@@ -1,0 +1,216 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://skills.devops/cicd-optimizer/schemas/v1/roadmap-output.json",
+  "title": "DevOps Improvement Roadmap Schema",
+  "description": "Standardized schema for improvement roadmap output across cluster skills",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "roadmap_id",
+    "timestamp",
+    "skill_origin",
+    "roadmap_items"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "roadmap_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "skill_origin": {
+      "type": "object",
+      "properties": {
+        "skill_id": {
+          "type": "integer"
+        },
+        "skill_name": {
+          "type": "string"
+        },
+        "assessment_id": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total_items": {
+          "type": "integer"
+        },
+        "quick_wins": {
+          "type": "integer"
+        },
+        "major_projects": {
+          "type": "integer"
+        },
+        "long_term": {
+          "type": "integer"
+        },
+        "estimated_total_effort": {
+          "type": "string"
+        },
+        "estimated_total_impact": {
+          "type": "string"
+        }
+      }
+    },
+    "roadmap_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "category",
+          "effort",
+          "impact",
+          "success_metric"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rec-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["quick_win", "major_project", "long_term"]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Priority ranking (1 = highest)"
+          },
+          "effort": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "example": "2-3 days"
+              },
+              "hours_min": {
+                "type": "integer"
+              },
+              "hours_max": {
+                "type": "integer"
+              },
+              "team_size": {
+                "type": "integer"
+              },
+              "skills_required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "impact": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": ["critical", "high", "medium", "low"]
+              },
+              "description": {
+                "type": "string",
+                "example": "Reduces deployment time by 40%"
+              },
+              "measurable_improvement": {
+                "type": "string"
+              },
+              "affected_dimensions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "success_metric": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "measurement_method": {
+                "type": "string"
+              },
+              "target_value": {
+                "type": "string"
+              },
+              "current_value": {
+                "type": "string"
+              },
+              "timeframe": {
+                "type": "string",
+                "example": "Within 3 months"
+              }
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["item", "external", "resource"]
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "mitigation": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["high", "medium", "low"]
+                }
+              }
+            }
+          },
+          "framework_reference": {
+            "type": "string"
+          },
+          "addressed_weaknesses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "implementation_notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

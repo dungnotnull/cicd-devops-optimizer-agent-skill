@@ -1,0 +1,438 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://skills.devops/cicd-optimizer/schemas/v1/scoring-output.json",
+  "title": "CI/CD DevOps Optimizer - Scoring Output Schema",
+  "description": "Standardized schema for multi-dimensional scoring output across all cluster skills",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "skill_id",
+    "skill_name",
+    "timestamp",
+    "assessment",
+    "overall_score",
+    "dimension_scores",
+    "strengths",
+    "weaknesses",
+    "evidence_sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Schema version for compatibility tracking",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "example": "1.0.0"
+    },
+    "skill_id": {
+      "type": "integer",
+      "description": "Unique identifier for the skill",
+      "minimum": 1,
+      "example": 102
+    },
+    "skill_name": {
+      "type": "string",
+      "description": "Human-readable skill name",
+      "example": "cicd-devops-optimizer"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of assessment"
+    },
+    "assessment_id": {
+      "type": "string",
+      "description": "Unique identifier for this assessment",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+    },
+    "artifact": {
+      "type": "object",
+      "description": "Metadata about the assessed artifact",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["pipeline", "infrastructure", "codebase", "process", "other"]
+        },
+        "description": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "frameworks": {
+      "type": "array",
+      "description": "Evaluation frameworks used for scoring",
+      "items": {
+        "type": "object",
+        "required": ["name", "citation"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "DORA Four Key Metrics"
+          },
+          "citation": {
+            "type": "string",
+            "example": "https://dora.dev/2024/report"
+          },
+          "version": {
+            "type": "string"
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "overall_score": {
+      "type": "object",
+      "required": ["score", "max_score", "band"],
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "max_score": {
+          "type": "number",
+          "default": 100
+        },
+        "band": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "F"],
+          "description": "Performance band based on score"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Confidence level in the scoring (0-1)"
+        }
+      }
+    },
+    "dimension_scores": {
+      "type": "array",
+      "description": "Per-dimension scoring details",
+      "items": {
+        "type": "object",
+        "required": ["dimension", "score", "max_score", "evidence"],
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "example": "Lead time for changes"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_score": {
+            "type": "number",
+            "default": 100
+          },
+          "band": {
+            "type": "string",
+            "enum": ["elite", "high", "medium", "low", "poor"]
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Weight in overall score calculation"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Justification for the score with framework references"
+          },
+          "framework": {
+            "type": "string",
+            "description": "Framework used for this dimension"
+          },
+          "metrics": {
+            "type": "object",
+            "description": "Raw metrics that informed the score",
+            "additionalProperties": true
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "benchmark_comparison": {
+            "type": "object",
+            "properties": {
+              "percentile": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "peer_group": {
+                "type": "string"
+              },
+              "elite_performer_value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "strengths": {
+      "type": "array",
+      "description": "Identified strengths with evidence",
+      "items": {
+        "type": "object",
+        "required": ["dimension", "description"],
+        "properties": {
+          "dimension": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "weaknesses": {
+      "type": "array",
+      "description": "Identified weaknesses ranked by severity",
+      "items": {
+        "type": "object",
+        "required": ["dimension", "severity", "evidence"],
+        "properties": {
+          "dimension": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "description": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "framework_impact": {
+            "type": "string",
+            "description": "Which framework criteria this affects"
+          }
+        }
+      }
+    },
+    "bottlenecks": {
+      "type": "array",
+      "description": "Identified bottlenecks with time/stability impact",
+      "items": {
+        "type": "object",
+        "required": ["stage", "impact_type", "impact_value"],
+        "properties": {
+          "stage": {
+            "type": "string",
+            "example": "Testing phase"
+          },
+          "impact_type": {
+            "type": "string",
+            "enum": ["time", "stability", "both"]
+          },
+          "impact_value": {
+            "type": "string",
+            "description": "Quantified impact (e.g., '45 minutes per run', '15% failure rate')"
+          },
+          "time_saving_potential": {
+            "type": "string"
+          },
+          "root_cause": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "roadmap": {
+      "type": "array",
+      "description": "Prioritized improvement roadmap",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "category", "effort", "impact", "success_metric"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rec-[0-9]{3}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["quick_win", "major_project", "long_term"]
+          },
+          "effort": {
+            "type": "string",
+            "example": "2-3 days"
+          },
+          "impact": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "success_metric": {
+            "type": "string",
+            "example": "Test automation coverage > 80%"
+          },
+          "estimated_improvement": {
+            "type": "string",
+            "example": "+20% deployment frequency"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "framework_reference": {
+            "type": "string"
+          },
+          "addressed_weaknesses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "evidence_sources": {
+      "type": "array",
+      "description": "All sources cited in the assessment",
+      "items": {
+        "type": "object",
+        "required": ["type", "reference"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["framework", "research_paper", "blog", "documentation", "expert_opinion"]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": ["systematic_review", "meta_analysis", "rct_benchmark", "case_study", "expert_opinion", "blog"],
+            "description": "Evidence hierarchy tier"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "properties": {
+        "assessment_duration_seconds": {
+          "type": "number"
+        },
+        "assessor_version": {
+          "type": "string"
+        },
+        "quality_gates_passed": {
+          "type": "boolean"
+        },
+        "quality_gate_failures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Explicit assumptions made during assessment"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema_version": "1.0.0",
+      "skill_id": 102,
+      "skill_name": "cicd-devops-optimizer",
+      "timestamp": "2026-06-22T14:30:00Z",
+      "assessment_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "frameworks": [
+        {
+          "name": "DORA Four Key Metrics",
+          "citation": "https://dora.dev/2024/report"
+        }
+      ],
+      "overall_score": {
+        "score": 65,
+        "max_score": 100,
+        "band": "C",
+        "confidence": 0.85
+      },
+      "dimension_scores": [
+        {
+          "dimension": "Lead time for changes",
+          "score": 45,
+          "max_score": 100,
+          "band": "medium",
+          "weight": 0.2,
+          "evidence": "Based on DORA benchmark, current 2-week lead time places team in 'medium' performers",
+          "framework": "DORA Four Key Metrics"
+        }
+      ],
+      "strengths": [
+        {
+          "dimension": "Deployment frequency",
+          "description": "Deploying multiple times per day, exceeding elite performer benchmarks",
+          "impact": "high"
+        }
+      ],
+      "weaknesses": [
+        {
+          "dimension": "Change failure rate",
+          "severity": "high",
+          "evidence": "15% failure rate, 3x above elite performer threshold of 5%"
+        }
+      ],
+      "roadmap": [
+        {
+          "id": "rec-001",
+          "title": "Implement automated testing",
+          "category": "quick_win",
+          "effort": "2-3 days",
+          "impact": "high",
+          "success_metric": "Test automation coverage > 80%"
+        }
+      ]
+    }
+  ]
+}
